@@ -49,6 +49,7 @@ export const LocationsProvider: React.FC<LocationsProviderProps> = ({
     readRemoteFile("./data.csv", {
       complete: (results) => {
         const processedData = results.data.map((item) => {
+          // Preprocess each item; handle "-" and type conversions
           const processedItem: DataItem = {
             "Adres korespondencyjny": "",
             "Dane kontaktowe ": "",
@@ -77,7 +78,22 @@ export const LocationsProvider: React.FC<LocationsProviderProps> = ({
           }
           return processedItem;
         });
-        setLocations(processedData as DataItem[]);
+
+        // Handle overlapping coordinates
+        const coordinateMap = new Map<string, number>();
+        const adjustedData = processedData.map((item) => {
+          const coordKey = `${item.Latitude},${item.Longitude}`;
+          const count = coordinateMap.get(coordKey) || 0;
+          coordinateMap.set(coordKey, count + 1);
+
+          if (count > 0) {
+            // Shift longitude slightly for overlapping items
+            item.Longitude += count * 0.0005;
+          }
+
+          return item;
+        });
+        setLocations(adjustedData as DataItem[]);
         setLoading(false);
       },
       error: (error) => {
