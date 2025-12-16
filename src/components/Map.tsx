@@ -24,7 +24,7 @@ const Map = () => {
 
   return (
     <MapContainer
-      center={[52, 20]}
+      center={[52, 19]}
       zoom={initialZoom}
       scrollWheelZoom
       style={{ height: "100vh", width: "100%" }}
