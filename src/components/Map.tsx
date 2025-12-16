@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils";
 import { useLocations } from "@/providers/LocationsProvider";
 import { divIcon } from "leaflet";
+import { useMemo } from "react";
 import {
   MapContainer,
   Marker,
@@ -12,10 +13,19 @@ import {
 const Map = () => {
   const { locations } = useLocations();
 
+  const initialZoom = useMemo(() => {
+    const vw = Math.max(
+      document.documentElement.clientWidth || 0,
+      window.innerWidth || 0
+    );
+    if (vw < 640) return 6;
+    return 7;
+  }, []);
+
   return (
     <MapContainer
-      center={[52, 20]}
-      zoom={7}
+      center={[52, 19]}
+      zoom={initialZoom}
       scrollWheelZoom
       style={{ height: "100vh", width: "100%" }}
       zoomControl={false}
@@ -37,10 +47,12 @@ const Map = () => {
           position={[item.Latitude, item.Longitude]}
         >
           <Popup>
-            <p className={cn("font-bold mb-0! text-center mt-0!", {
-              "text-pzk-blue": item["Kategoria"] === "Klub terenowy PZK",
-              "text-pzk-yellow": item["Kategoria"] === "Oddział terenowy PZK",
-            })}>
+            <p
+              className={cn("font-bold mb-0! text-center mt-0!", {
+                "text-pzk-blue": item["Kategoria"] === "Klub terenowy PZK",
+                "text-pzk-yellow": item["Kategoria"] === "Oddział terenowy PZK",
+              })}
+            >
               {item["Kategoria"]}
             </p>
             {item["Kategoria"] === "Klub terenowy PZK" && (
